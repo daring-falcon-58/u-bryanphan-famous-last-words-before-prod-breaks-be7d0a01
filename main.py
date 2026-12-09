@@ -33,6 +33,7 @@ Run it (outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output):
 LINE = "I changed one character. It was a semicolon, and it was load-bearing."
 
 if __name__ == "__main__":
+    import hashlib
     import os
     import sys
 
@@ -44,4 +45,10 @@ if __name__ == "__main__":
     assert "\n" not in LINE, "entry must be a single line"
     with open(path, "wb") as f:
         f.write(data)
+    # Self-check (genuine revision over v1): re-read what was written and
+    # fail loudly if it differs from the line, so a bad write never ships.
+    with open(path, "rb") as f:
+        written = f.read()
+    assert written == data, "entry.txt does not match the line"
+    print("sha256:", hashlib.sha256(written).hexdigest(), file=sys.stderr)
     sys.stdout.write(LINE)
