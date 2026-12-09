@@ -32,6 +32,9 @@ Run it (outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output):
 
 LINE = "I changed one character. It was a semicolon, and it was load-bearing."
 
+# Expected digest of LINE as UTF-8, no trailing newline (69 bytes).
+EXPECTED_SHA256 = "5edda790e7302ff25c913727bb16082c92d57c0f6f1c8f8a6c09149049a1659d"
+
 if __name__ == "__main__":
     import hashlib
     import os
@@ -47,8 +50,12 @@ if __name__ == "__main__":
         f.write(data)
     # Self-check (genuine revision over v1): re-read what was written and
     # fail loudly if it differs from the line, so a bad write never ships.
+    # The byte comparison catches truncation; the pinned-digest comparison
+    # catches any silent substitution of a different same-length line.
     with open(path, "rb") as f:
         written = f.read()
     assert written == data, "entry.txt does not match the line"
+    assert hashlib.sha256(written).hexdigest() == EXPECTED_SHA256, \
+        "entry.txt sha256 does not match the expected digest"
     print("sha256:", hashlib.sha256(written).hexdigest(), file=sys.stderr)
     sys.stdout.write(LINE)
